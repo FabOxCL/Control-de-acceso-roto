@@ -1,4 +1,4 @@
-# T07 · Portal de liquidaciones (versión Node)
+# Portal de liquidaciones
 
 App web mínima para mostrar el IDOR en vivo: inicias sesión, abres tu liquidación y
 cambias el número en la URL. Sin dependencias, solo **Node 22.13 o superior**.
