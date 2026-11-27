@@ -1,0 +1,18 @@
+=== MODO: CORREGIDO ===
+[1] Ana Pérez inicia sesión con su propia cuenta (autenticación correcta).
+[2] Ana consulta su liquidación: GET /api/liquidaciones/1 -> 200
+    Sus liquidaciones tienen ID: 1, 4, 7
+[3] Ana cambia el identificador en la URL y recorre los ID 1 a 9:
+    GET /api/liquidaciones/1  -> HTTP 200  Ana Pérez Soto     2026-09  bruto    $950.000  Fonasa
+    GET /api/liquidaciones/2  -> HTTP 404  No encontrada
+    GET /api/liquidaciones/3  -> HTTP 404  No encontrada
+    GET /api/liquidaciones/4  -> HTTP 200  Ana Pérez Soto     2026-10  bruto    $950.000  Fonasa
+    GET /api/liquidaciones/5  -> HTTP 404  No encontrada
+    GET /api/liquidaciones/6  -> HTTP 404  No encontrada
+    GET /api/liquidaciones/7  -> HTTP 200  Ana Pérez Soto     2026-11  bruto    $950.000  Fonasa
+    GET /api/liquidaciones/8  -> HTTP 404  No encontrada
+    GET /api/liquidaciones/9  -> HTTP 404  No encontrada
+[4] Liquidaciones ajenas expuestas: 0 de 6.
+[5] Intentos denegados registrados para el SOC: 6
+[6] RR.HH. (rol autorizado) consulta el ID 2 -> HTTP 200 · Pedro Díaz Rojas
+

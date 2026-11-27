@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal de Liquidaciones · Ferretería Los Aromos SpA</title>
+<style>
+  :root {
+    --fondo: #f4f1ea; --papel: #fffdf8; --tinta: #1f2a24; --suave: #6b736d;
+    --verde: #2f6b4f; --verde-claro: #e3efe7; --rojo: #b3261e; --rojo-claro: #fbe9e7;
+    --ambar: #9a6700; --ambar-claro: #fff4d6; --linea: #ddd6c8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, "Segoe UI", sans-serif; background: var(--fondo); color: var(--tinta); }
+  a { color: var(--verde); }
+
+  /* Barra de laboratorio: no es parte del "producto", es para la demo */
+  .lab { background: #1d1f1e; color: #e8e6e1; font-size: 13px; padding: 8px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .lab b { color: #fff; letter-spacing: .04em; }
+  .lab .modos { display: flex; gap: 4px; }
+  .lab button { background: #333; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 3px 10px; cursor: pointer; font: inherit; }
+  .lab button.activo.vulnerable { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+  .lab button.activo.uuid { background: var(--ambar); border-color: var(--ambar); color: #fff; }
+  .lab button.activo.corregido { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .lab code { font: 12px ui-monospace, Consolas, monospace; color: #b9e3c6; white-space: pre; display: block; }
+  .lab details { flex: 1 1 100%; }
+  .lab summary { cursor: pointer; color: #aaa; }
+
+  header.app { background: var(--verde); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+  header.app h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header.app small { opacity: .8; }
+  header.app button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 4px; padding: 4px 12px; cursor: pointer; }
+
+  main { max-width: 760px; margin: 28px auto; padding: 0 20px; }
+  .tarjeta { background: var(--papel); border: 1px solid var(--linea); border-radius: 8px; padding: 24px; }
+  h2 { margin: 0 0 16px; font-size: 20px; }
+
+  form label { display: block; font-size: 13px; color: var(--suave); margin: 12px 0 4px; }
+  input { width: 100%; padding: 10px 12px; border: 1px solid var(--linea); border-radius: 6px; font: inherit; background: #fff; }
+  .btn { margin-top: 18px; background: var(--verde); color: #fff; border: 0; border-radius: 6px; padding: 10px 18px; font: inherit; cursor: pointer; }
+  .error { color: var(--rojo); margin-top: 12px; }
+  .pista { margin-top: 20px; font-size: 13px; color: var(--suave); }
+  .pista table { border-collapse: collapse; margin-top: 6px; }
+  .pista td { padding: 2px 12px 2px 0; font-family: ui-monospace, Consolas, monospace; cursor: pointer; }
+  .pista tr:hover td { color: var(--verde); }
+
+  .lista { list-style: none; padding: 0; margin: 0; }
+  .lista li a { display: flex; justify-content: space-between; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 6px; margin-bottom: 8px; text-decoration: none; color: var(--tinta); background: #fff; }
+  .lista li a:hover { border-color: var(--verde); }
+  .lista .ref { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--suave); }
+
+  .liq { font-variant-numeric: tabular-nums; }
+  .liq .cab { display: flex; justify-content: space-between; border-bottom: 2px solid var(--tinta); padding-bottom: 10px; margin-bottom: 14px; }
+  .liq dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; margin: 0; }
+  .liq dt { color: var(--suave); }
+  .liq dd { margin: 0; text-align: right; }
+  .liq .total { border-top: 1px solid var(--linea); padding-top: 8px; font-weight: 700; font-size: 17px; }
+
+  .aviso { border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; }
+  .aviso.rojo { background: var(--rojo-claro); color: var(--rojo); border: 1px solid #f0b8b2; }
+  .aviso.verde { background: var(--verde-claro); color: var(--verde); border: 1px solid #b9d8c4; }
+  .vacio { text-align: center; padding: 40px 0; }
+  .vacio .codigo { font-size: 48px; font-weight: 700; color: var(--suave); }
+
+  .red { margin-top: 20px; font: 12px ui-monospace, Consolas, monospace; background: #1d1f1e; color: #ddd; border-radius: 6px; padding: 10px 14px; }
+  .red .s200 { color: #7fd69b; } .red .s404, .red .s401 { color: #f28b82; }
+
+  table.datos { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.datos th, table.datos td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--linea); }
+  table.datos th { color: var(--suave); font-weight: 500; }
+  .pestanas { display: flex; gap: 8px; margin-bottom: 16px; }
+  .pestanas a { padding: 6px 12px; border-radius: 6px; text-decoration: none; border: 1px solid var(--linea); background: #fff; }
+  .pestanas a.activa { background: var(--verde); color: #fff; border-color: var(--verde); }
+</style>
+</head>
+<body>
+
+<div class="lab">
+  <b>LABORATORIO T07</b>
+  <span>Modo del servidor:</span>
+  <div class="modos">
+    <button data-modo="vulnerable">Vulnerable</button>
+    <button data-modo="uuid">UUID</button>
+    <button data-modo="corregido">Corregido</button>
+  </div>
+  <details>
+    <summary>Ver la consulta SQL que usa el servidor en este modo</summary>
+    <code id="sql"></code>
+  </details>
+</div>
+
+<header class="app" id="cabecera" hidden>
+  <div>
+    <h1>Portal de Liquidaciones</h1>
+    <small>Ferretería Los Aromos SpA · <span id="quien"></span></small>
+  </div>
+  <button id="salir">Cerrar sesión</button>
+</header>
+
+<main id="vista"></main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const clp = (n) => "$" + Number(n).toLocaleString("es-CL");
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let token = null, yo = null, modo = "vulnerable";
+try { token = sessionStorage.getItem("token"); } catch {}
+
+async function api(ruta, opciones = {}) {
+  const r = await fetch(ruta, {
+    ...opciones,
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+  });
+  const cuerpo = await r.json().catch(() => ({}));
+  return { status: r.status, cuerpo, ruta, metodo: opciones.method || "GET" };
+}
+
+function lineaRed(r) {
+  return `<div class="red">${r.metodo} ${esc(r.ruta)} &nbsp;→&nbsp; <span class="s${r.status}">HTTP ${r.status}</span></div>`;
+}
+
+// ---------- Barra de laboratorio ----------
+async function cargarModo(nuevo) {
+  const r = nuevo
+    ? await api("/lab/modo", { method: "POST", body: JSON.stringify({ modo: nuevo }) })
+    : await api("/lab/estado");
+  modo = r.cuerpo.modo;
+  $("#sql").textContent = r.cuerpo.sql;
+  document.querySelectorAll(".lab button").forEach((b) => {
+    b.className = b.dataset.modo === modo ? "activo " + modo : "";
+  });
+  if (nuevo) router();
+}
+document.querySelectorAll(".lab button").forEach((b) => b.onclick = () => cargarModo(b.dataset.modo));
+
+// ---------- Vistas ----------
+function vistaLogin(error = "") {
+  $("#cabecera").hidden = true;
+  $("#vista").innerHTML = `
+    <div class="tarjeta" style="max-width:420px;margin:40px auto">
+      <h2>Iniciar sesión</h2>
+      <form id="f">
+        <label>RUT</label><input name="rut" placeholder="11.111.111-1" autocomplete="off" required>
+        <label>Clave</label><input name="clave" type="password" required>
+        <button class="btn">Ingresar</button>
+        ${error ? `<div class="error">${esc(error)}</div>` : ""}
+      </form>
+      <div class="pista">Usuarios de prueba (clic para rellenar):
+        <table>
+          <tr data-r="11.111.111-1" data-c="ana2026"><td>11.111.111-1</td><td>ana2026</td><td>Ana · trabajadora</td></tr>
+          <tr data-r="22.222.222-2" data-c="pedro2026"><td>22.222.222-2</td><td>pedro2026</td><td>Pedro · trabajador</td></tr>
+          <tr data-r="33.333.333-3" data-c="carla2026"><td>33.333.333-3</td><td>carla2026</td><td>Carla · trabajadora</td></tr>
+          <tr data-r="44.444.444-4" data-c="rrhh2026"><td>44.444.444-4</td><td>rrhh2026</td><td>Diego · RR.HH.</td></tr>
+        </table>
+      </div>
+    </div>`;
+  document.querySelectorAll(".pista tr").forEach((tr) => tr.onclick = () => {
+    $("#f").rut.value = tr.dataset.r; $("#f").clave.value = tr.dataset.c;
+  });
+  $("#f").onsubmit = async (e) => {
+    e.preventDefault();
+    const r = await api("/login", { method: "POST", body: JSON.stringify({ rut: e.target.rut.value.trim(), clave: e.target.clave.value }) });
+    if (r.status !== 200) return vistaLogin(r.cuerpo.error || "Error al iniciar sesión");
+    token = r.cuerpo.token;
+    try { sessionStorage.setItem("token", token); } catch {}
+    yo = null;
+    location.hash = r.cuerpo.rol === "rrhh" ? "#/rrhh" : "#/mis-liquidaciones";
+    router();
+  };
+}
+
+async function vistaMisLiquidaciones() {
+  const r = await api("/api/liquidaciones");
+  const items = r.cuerpo.map((l) => {
+    const ref = modo === "uuid" ? l.uuid : l.id;
+    return `<li><a href="#/liquidacion/${ref}"><span>Liquidación ${esc(l.periodo)}</span><span class="ref">/liquidacion/${esc(ref)}</span></a></li>`;
+  }).join("");
+  $("#vista").innerHTML = `<div class="tarjeta"><h2>Mis liquidaciones</h2><ul class="lista">${items || "<li>No hay liquidaciones.</li>"}</ul></div>`;
+}
+
+async function vistaLiquidacion(ref) {
+  const r = await api("/api/liquidaciones/" + encodeURIComponent(ref));
+  const volver = `<p><a href="${yo.rol === "rrhh" ? "#/rrhh" : "#/mis-liquidaciones"}">← Volver</a></p>`;
+  if (r.status !== 200) {
+    $("#vista").innerHTML = `${volver}<div class="tarjeta vacio"><div class="codigo">${r.status}</div><p>${esc(r.cuerpo.error || "Error")}</p></div>${lineaRed(r)}`;
+    return;
+  }
+  const l = r.cuerpo;
+  const ajena = l.rut !== yo.rut;
+  let aviso = "";
+  if (ajena && yo.rol !== "rrhh") {
+    aviso = `<div class="aviso rojo"><b>⚠ Acceso indebido:</b> estás viendo la liquidación de <b>${esc(l.nombre)}</b>, pero iniciaste sesión como ${esc(yo.nombre)}. El servidor no verificó de quién es este documento.</div>`;
+  } else if (ajena) {
+    aviso = `<div class="aviso verde">Acceso autorizado por rol RR.HH.</div>`;
+  }
+  const descuentos = l.sueldo_bruto - l.liquido;
+  $("#vista").innerHTML = `${volver}${aviso}
+    <div class="tarjeta liq">
+      <div class="cab">
+        <div><b>LIQUIDACIÓN DE SUELDO</b><br><small>Ferretería Los Aromos SpA</small></div>
+        <div style="text-align:right"><b>${esc(l.periodo)}</b><br><small>N° ${l.id}</small></div>
+      </div>
+      <dl>
+        <dt>Trabajador</dt><dd>${esc(l.nombre)}</dd>
+        <dt>RUT</dt><dd>${esc(l.rut)}</dd>
+        <dt>AFP</dt><dd>${esc(l.afp)}</dd>
+        <dt>Sistema de salud</dt><dd>${esc(l.salud)}</dd>
+        <dt>Sueldo bruto</dt><dd>${clp(l.sueldo_bruto)}</dd>
+        <dt>Descuentos legales</dt><dd>−${clp(descuentos)}</dd>
+        <dt class="total">Líquido a pagar</dt><dd class="total">${clp(l.liquido)}</dd>
+      </dl>
+    </div>${lineaRed(r)}`;
+}
+
+async function vistaRrhh(pestana) {
+  const r = await api("/api/rrhh/" + (pestana === "registro" ? "registro" : "liquidaciones"));
+  let tabla;
+  if (pestana === "registro") {
+    tabla = r.cuerpo.length
+      ? `<table class="datos"><tr><th>Fecha</th><th>Usuario</th><th>Evento</th><th>Detalle</th></tr>${r.cuerpo.map((e) =>
+          `<tr><td>${esc(new Date(e.fecha).toLocaleString("es-CL"))}</td><td>${esc(e.nombre)}</td><td>${esc(e.evento)}</td><td>${esc(e.detalle)}</td></tr>`).join("")}</table>`
+      : "<p>Sin eventos. Los intentos denegados aparecen aquí cuando el servidor está en modo Corregido.</p>";
+  } else {
+    tabla = `<table class="datos"><tr><th>N°</th><th>Trabajador</th><th>Período</th><th>Bruto</th><th></th></tr>${r.cuerpo.map((l) =>
+      `<tr><td>${l.id}</td><td>${esc(l.nombre)}</td><td>${esc(l.periodo)}</td><td>${clp(l.sueldo_bruto)}</td><td><a href="#/liquidacion/${modo === "uuid" ? l.uuid : l.id}">Ver</a></td></tr>`).join("")}</table>`;
+  }
+  $("#vista").innerHTML = `<div class="tarjeta">
+    <h2>Recursos Humanos</h2>
+    <div class="pestanas">
+      <a href="#/rrhh" class="${pestana !== "registro" ? "activa" : ""}">Todas las liquidaciones</a>
+      <a href="#/rrhh/registro" class="${pestana === "registro" ? "activa" : ""}">Registro de seguridad</a>
+    </div>${tabla}</div>`;
+}
+
+// ---------- Enrutador (lo que va después de # en la URL) ----------
+async function router() {
+  if (!token) return vistaLogin();
+  if (!yo) {
+    const r = await api("/api/yo");
+    if (r.status !== 200) { token = null; try { sessionStorage.removeItem("token"); } catch {} return vistaLogin(); }
+    yo = r.cuerpo;
+  }
+  $("#cabecera").hidden = false;
+  $("#quien").textContent = `${yo.nombre} · ${yo.rut}`;
+  const h = location.hash;
+  let m;
+  if ((m = h.match(/^#\/liquidacion\/(.+)$/))) return vistaLiquidacion(decodeURIComponent(m[1]));
+  if (h.startsWith("#/rrhh") && yo.rol === "rrhh") return vistaRrhh(h === "#/rrhh/registro" ? "registro" : "");
+  if (yo.rol === "rrhh") { location.hash = "#/rrhh"; return; }
+  if (h !== "#/mis-liquidaciones") { location.hash = "#/mis-liquidaciones"; return; }
+  return vistaMisLiquidaciones();
+}
+
+$("#salir").onclick = () => {
+  token = null; yo = null;
+  try { sessionStorage.removeItem("token"); } catch {}
+  location.hash = "";
+  vistaLogin();
+};
+window.addEventListener("hashchange", router);
+cargarModo().then(router);
+</script>
+</body>
+</html>

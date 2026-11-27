@@ -1,0 +1,8 @@
+=== MODO: UUID ===
+[1] Ana Pérez inicia sesión con su propia cuenta (autenticación correcta).
+[2] Ana consulta su liquidación: GET /api/liquidaciones/a707439b-a469-4936-a736-cf6fc8122516 -> 200
+    Sus liquidaciones tienen ID: 1, 4, 7
+[3] Ana obtiene un enlace filtrado (correo reenviado): /api/liquidaciones/76a3a1c9-6fe9-4947-911e-06e0115c932d
+    -> HTTP 200 · Pedro Díaz Rojas · 2026-09 · bruto $1.480.000 · Isapre Colmena
+[4] Resultado: el UUID dificulta enumerar, pero NO impide el acceso. La falla sigue ahí.
+
